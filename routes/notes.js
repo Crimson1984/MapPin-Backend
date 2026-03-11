@@ -130,18 +130,19 @@ router.get('/search', authenticateToken, async (req, res) => {
 // --- 发布新笔记 ---
 router.post('/', authenticateToken, async (req, res) => {
     const username = req.user.username; 
-    const { title, content, lat, lng, visibility } = req.body;
+    const { title, content, lat, lng, visibility, location_name } = req.body;
 
     const cleanTitle = xss(title);      //数据清洗
     const cleanContent = content;       //暂时将清洗交给前端DOMPurify
     const safeVisibility = visibility || 'public';
+    const clean_location_name = xss(location_name);
 
     console.log(`[发布笔记] 用户 ${username} 正在发布笔记...`);
 
-    const sql = 'INSERT INTO notes (username, title, content, lat, lng, visibility) VALUES (?, ?, ?, ?, ?, ?)';
+    const sql = 'INSERT INTO notes (username, title, content, lat, lng, visibility, location_name) VALUES (?, ?, ?, ?, ?, ?, ?)';
     
     try {
-        const [result] = await db.query(sql, [username, cleanTitle, cleanContent, lat, lng, safeVisibility]);
+        const [result] = await db.query(sql, [username, cleanTitle, cleanContent, lat, lng, safeVisibility, clean_location_name]);
         
         console.log(`[发布成功] 用户 ${username} 发布笔记${result.insertId}`);
 
@@ -149,7 +150,7 @@ router.post('/', authenticateToken, async (req, res) => {
             success: true, 
             id: result.insertId, // ⚡️ 这里的 result.insertId 依然可用
             message: '发布成功',
-            note: { id: result.insertId, username, title, content, lat, lng, visibility: safeVisibility, created_at: new Date() }
+            note: { id: result.insertId, username, title, content, lat, lng, visibility: safeVisibility, created_at: new Date(), location_name}
         });
     } catch (err) {
         console.error('发布笔记错误:', err);
@@ -211,7 +212,7 @@ router.delete('/:id', authenticateToken, async (req,res) => {
 router.put('/:id', authenticateToken, async (req,res) => {
     const noteId = parseInt(req.params.id);
     const username = req.user.username; 
-    const { title, content, visibility } = req.body; 
+    const { title, content, visibility, location_name } = req.body; 
 
     console.log(`[修改请求]用户 ${username} 尝试修改笔记 ${noteId}`);
 
@@ -231,8 +232,8 @@ router.put('/:id', authenticateToken, async (req,res) => {
             return res.status(403).json({ success: false, message: '无权限修改笔记'});
         }
 
-        const updateSql = 'UPDATE notes SET title = ?, content = ?, visibility = ? WHERE id = ?';
-        await db.query(updateSql, [cleanTitle, cleanContent, visibility, noteId]);
+        const updateSql = 'UPDATE notes SET title = ?, content = ?, visibility = ?, location_name = ? WHERE id = ?';
+        await db.query(updateSql, [cleanTitle, cleanContent, visibility, location_name || null, noteId]);
         
         console.log('[成功]笔记内容已更新');
         res.json({ success: true, message: '更新成功'});
