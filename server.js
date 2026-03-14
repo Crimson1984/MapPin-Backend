@@ -42,6 +42,7 @@ const fileRoutes = require('./routes/files');    // 文件上传与安全访问
 const userRoutes = require('./routes/users');    // 用户信息/头像
 const friendRoutes = require('./routes/friends');// 好友系统
 const gaodeRoutes = require('./routes/gaode');//高德api
+const tagsRoutes = require('./routes/tags')
 
 // 挂载路由
 app.use('/', authRoutes); 
@@ -50,6 +51,7 @@ app.use('/', fileRoutes); // 处理 /api/upload 和 /uploads/resources/*
 app.use('/users', userRoutes);
 app.use('/friends', friendRoutes);
 app.use('/gaode', gaodeRoutes);
+app.use('/tags',tagsRoutes);
 
 
 // ==========================================
