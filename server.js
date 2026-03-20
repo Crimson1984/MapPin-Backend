@@ -11,9 +11,16 @@ const app = express();
 // ==========================================
 // ⚡️ 核心改造：精准放行 Vite 前端的请求
 app.use(cors({
-    origin: ['http://localhost:5173', 'http://127.0.0.1:5173'], // 只允许你的 Svelte 前端访问
+    origin: [
+        'http://localhost:5173', 
+        'http://127.0.0.1:5173', 
+        'https://localhost',     // ⚠️ Capacitor 安卓 App 的专属身份
+        'http://localhost',      // ⚠️ 备用身份
+        'https://mappin.garvofadge.dpdns.org' // 你的正式域名
+    ], // 只允许你的 Svelte 前端访问
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization'] // 允许前端携带 Token
+    allowedHeaders: ['Content-Type', 'Authorization'], // 允许前端携带 Token
+    credentials: true // 如果你有用到 cookie/session，这个必须为 true
 }));
 
 app.use(express.json()); // 解析 JSON 请求体
